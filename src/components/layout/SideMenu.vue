@@ -1,5 +1,6 @@
 <script setup>
 import { watch, nextTick, ref, onMounted, onBeforeUnmount } from 'vue'
+import { useI18n } from '@/i18n'
 
 const props = defineProps({
   open: Boolean,
@@ -7,6 +8,7 @@ const props = defineProps({
   active: { type: String, default: null }  // ключ поточного розділу
 })
 const emit = defineEmits(['close'])
+const { t } = useI18n()
 const root = ref(null)
 
 watch(() => props.open, async (o) => {
@@ -24,9 +26,9 @@ onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); document
 <template>
   <div id="side-menu" ref="root" class="menu" :class="{ 'is-open': open }" :aria-hidden="!open"
     @click.self="emit('close')">
-    <nav class="menu__nav" aria-label="Розділи сайту">
+    <nav class="menu__nav" :aria-label="t('ui.sections')">
       <a v-for="it in items" :key="it.key" :href="it.href" :class="{ 'is-active': it.key === active }"
-        :aria-current="it.key === active ? 'true' : null" @click="emit('close')">{{ it.label }}</a>
+        :aria-current="it.key === active ? 'true' : null" @click="emit('close')">{{ t('nav.' + it.key) }}</a>
     </nav>
   </div>
 </template>

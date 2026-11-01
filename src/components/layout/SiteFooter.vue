@@ -1,44 +1,42 @@
 <script setup>
 import logo from '@/assets/logo.png'
+import { useI18n } from '@/i18n'
 
-// Посилання підвалу (можуть відрізнятись від бічного меню)
+const { t, f } = useI18n()
+
 const links = [
-  { label: 'Ресторан', href: '#restoran' },
-  { label: 'Міні-готель', href: '#hotel' },
-  { label: 'Події', href: '#podii' },
-  { label: 'Дитяча кімната', href: '#diti' },
-  { label: 'Контакти', href: '#kontakty' }
+  { key: 'restoran', href: '#restoran' },
+  { key: 'hotel', href: '#hotel' },
+  { key: 'podii', href: '#podii' },
+  { key: 'diti', href: '#diti' },
+  { key: 'kontakty', href: '#kontakty' }
 ]
-const DEV_NAME = 'Curiosity' // хто розробив сайт
+const DEV_NAME = 'Curiosity'
 </script>
 
 <template>
   <footer class="footer">
     <div class="footer__wrap">
       <div class="footer__top">
-        <a class="footer__brand" href="#top" aria-label="Садиба — нагору">
+        <a class="footer__brand" href="#top" :aria-label="t('footer.up')">
           <img :src="logo" alt="Садиба" width="142" height="59" />
-          <span>Ресторанно-готельний комплекс<br />Миколаїв, Україна</span>
+          <span class="nl">{{ t('footer.tagline') }}</span>
         </a>
 
-        <nav class="footer__nav" aria-label="Підвал сайту">
-          <a v-for="l in links" :key="l.href" :href="l.href">{{ l.label }}</a>
+        <nav class="footer__nav" :aria-label="t('footer.navLabel')">
+          <a v-for="l in links" :key="l.href" :href="l.href">{{ t('footer.links.' + l.key) }}</a>
         </nav>
       </div>
 
       <div class="footer__bottom">
-        <p>© «Садиба». Тепло, до якого повертаються.</p>
-        <p>Розробка сайту: {{ DEV_NAME }}</p>
+        <p>{{ t('footer.copyright') }}</p>
+        <p>{{ f('footer.dev', { name: DEV_NAME }) }}</p>
       </div>
     </div>
   </footer>
 </template>
 
 <style scoped>
-/*
-  Макет 1920 px. Розміри плинні (clamp): на 1920 = макет, на менших екранах зменшуються.
-  Планшет: до 1024 px · Телефон: до 600 px.
-*/
 .footer {
   background: var(--cream);
   color: #2a2220;

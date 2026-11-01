@@ -1,20 +1,21 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import BaseButton from '../ui/BaseButton.vue'
+import { useI18n } from '@/i18n'
 
-const IMG = '*.{jpg,jpeg,png,webp,avif}'
+const { t, f } = useI18n()
+
 const sorted = (m) => Object.keys(m).sort().map((k) => m[k])
 const singlePhotos = sorted(import.meta.glob('@/assets/hotel/single/*.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' }))
 const triplePhotos = sorted(import.meta.glob('@/assets/hotel/triple/*.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' }))
 
-const SLIDE_MS = 5000 // скільки секунд показується одне фото
+const SLIDE_MS = 5000
 
-// Порядок карток = порядок у цьому масиві. guests — кількість «людиків» на іконці
 const rooms = [
   { id: 'triple', title: 'Трьохмісний номер', guests: 3, price: '500', folder: 'triple', photos: triplePhotos },
   { id: 'single', title: 'Одномісний номер', guests: 1, price: '1000', folder: 'single', photos: singlePhotos }
 ]
-const DEFAULT_ROOM = 'single' // який номер відкритий при завантаженні
+const DEFAULT_ROOM = 'single'
 
 /* ---------- вибір номера (таби) ---------- */
 const activeId = ref(DEFAULT_ROOM)
@@ -40,7 +41,6 @@ const count = computed(() => active.value.photos.length)
 let timer = null
 let touchX = 0
 
-// усі фото обох номерів лежать стосом; видно лише одне — так перемикання між номерами теж розчиняється плавно
 const slides = rooms.flatMap((r) =>
   r.photos.map((src, i) => ({ src, roomId: r.id, i, alt: `${r.title}, фото ${i + 1} з ${r.photos.length}` }))
 )
@@ -61,7 +61,6 @@ const onTouchEnd = (e) => {
   if (Math.abs(dx) > 40) pick(index.value + (dx < 0 ? 1 : -1))
 }
 
-// змінили номер → знову з першого фото й новий відлік
 watch(activeId, () => { index.value = 0; start() })
 
 onMounted(start)
@@ -73,12 +72,9 @@ onBeforeUnmount(stop)
     <div class="hotel__grid">
       <div class="hotel__text">
         <div class="hotel__head">
-          <p class="hotel__eyebrow">Міні-готель «Садиба»</p>
-          <h2 class="hotel__title">Залиште дорогу<br />на завтра</h2>
-          <p class="hotel__lead">
-            Затишні номери, щоб виспатися й відновити сили перед подорожжю. Автомобіль — на стоянці,
-            що охороняється, а ви — на заслуженому відпочинку.
-          </p>
+          <p class="hotel__eyebrow">{{ t('hotel.eyebrow') }}</p>
+          <h2 class="hotel__title nl">{{ t('hotel.title') }}</h2>
+          <p class="hotel__lead">{{ t('hotel.lead') }}</p>
 
           <ul class="hotel__features">
             <li>
@@ -86,53 +82,54 @@ onBeforeUnmount(stop)
                 <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
-              <span>Стоянка з охороною</span>
+              <span>{{ t('hotel.parking') }}</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 20h.01" /><path d="M2 8.82a15 15 0 0 1 20 0" />
                 <path d="M5 12.859a10 10 0 0 1 14 0" /><path d="M8.5 16.429a5 5 0 0 1 7 0" />
               </svg>
-              <span>Wi-Fi</span>
+              <span>{{ t('hotel.wifi') }}</span>
             </li>
           </ul>
 
           <div class="hotel__times">
-            <div><p class="hotel__time">14:00</p><p class="hotel__label">Заїзд</p></div>
-            <div><p class="hotel__time">12:00</p><p class="hotel__label">Виїзд</p></div>
+            <div><p class="hotel__time">14:00</p><p class="hotel__label">{{ t('hotel.checkIn') }}</p></div>
+            <div><p class="hotel__time">12:00</p><p class="hotel__label">{{ t('hotel.checkOut') }}</p></div>
           </div>
         </div>
 
-        <!-- ЦІНИ = перемикач номерів -->
+
         <div class="hotel__prices">
+          <p class="hotel__label" id="rooms-label">{{ t('hotel.ratesLabel') }}</p>
           <div class="prices" role="tablist" aria-labelledby="rooms-label">
             <button v-for="(r, i) in rooms" :key="r.id" :id="`room-tab-${r.id}`" :ref="(el) => (tabs[i] = el)"
               type="button" role="tab" class="price" :class="{ 'is-active': r.id === activeId }"
               :aria-selected="r.id === activeId" :tabindex="r.id === activeId ? 0 : -1" aria-controls="room-gallery"
               @click="select(r.id)" @keydown="onTabKey($event, i)">
-              <span class="price__title">{{ r.title }}</span>
-              <span class="price__value"><strong>{{ r.price }}</strong> грн / доба</span>
-              <span class="price__hint">{{ r.id === activeId ? 'Зараз на фото' : 'Дивитись фото' }}</span>
+              <span class="price__title">{{ t('hotel.rooms.' + r.id) }}</span>
+              <span class="price__value"><strong>{{ r.price }}</strong> {{ t('hotel.perNight') }}</span>
+              <span class="price__hint">{{ r.id === activeId ? t('hotel.shown') : t('hotel.view') }}</span>
             </button>
           </div>
         </div>
 
-        <div class="hotel__cta"><BaseButton href="#kontakty" data-phone-modal>Забронювати номер</BaseButton></div>
+        <div class="hotel__cta"><BaseButton href="#kontakty" data-phone-modal>{{ t('hotel.book') }}</BaseButton></div>
       </div>
 
       <!-- КАРУСЕЛЬ обраного номера -->
       <div id="room-gallery" class="hotel__gallery" role="tabpanel" :aria-labelledby="`room-tab-${activeId}`"
         @mouseenter="paused = true" @mouseleave="paused = false" @focusin="paused = true" @focusout="paused = false">
-        <div class="slides" aria-roledescription="carousel" :aria-label="`Фото: ${active.title}`"
+        <div class="slides" aria-roledescription="carousel" :aria-label="f('hotel.panelLabel', { room: t('hotel.rooms.' + activeId) })"
           @touchstart.passive="onTouchStart" @touchend="onTouchEnd">
           <img v-for="s in slides" :key="s.src" class="slide" :class="{ 'is-active': isShown(s) }"
-            :src="s.src" :alt="s.alt" :aria-hidden="!isShown(s)" :loading="s.roomId === DEFAULT_ROOM && s.i === 0 ? 'eager' : 'lazy'" />
+            :src="s.src" :alt="f('hotel.photoAlt', { room: t('hotel.rooms.' + s.roomId), n: s.i + 1, total: s.total })" :aria-hidden="!isShown(s)" :loading="s.roomId === DEFAULT_ROOM && s.i === 0 ? 'eager' : 'lazy'" />
           <div v-if="!count" class="slides__empty">Додайте фото номера в src/assets/hotel/{{ active.folder }}/</div>
         </div>
 
         <div v-if="count > 1" class="dots">
           <button v-for="n in count" :key="`${activeId}-${n}`" type="button" class="dot"
-            :aria-label="`Показати фото ${n}`" :aria-current="n - 1 === index" @click="pick(n - 1)" />
+            :aria-label="f('ui.showPhoto', { n })" :aria-current="n - 1 === index" @click="pick(n - 1)" />
         </div>
       </div>
     </div>
@@ -140,14 +137,10 @@ onBeforeUnmount(stop)
 </template>
 
 <style scoped>
-/*
-  Макет 1920 px. Розміри плинні (clamp): на 1920 = макет, на менших екранах зменшуються.
-  ≤1024px: одна колонка — текст, ціни-перемикачі, одразу під ними карусель, потім кнопка.
-*/
 .hotel {
   background: var(--wine);
   color: #fff4ea;
-  padding: clamp(56px, 4.6vw, 88px) 0; /* 88px на 1920 */
+  padding: clamp(56px, 4.6vw, 88px) 0; 
 }
 
 .hotel__grid {
@@ -155,7 +148,7 @@ onBeforeUnmount(stop)
   margin-inline: auto;
   padding-inline: clamp(24px, 7.7vw, 148px);
   display: grid;
-  grid-template-columns: 606fr 844fr; /* пропорції з макета */
+  grid-template-columns: 606fr 844fr;
   gap: clamp(40px, 9vw, 173px);
   align-items: center;
 }
@@ -203,7 +196,7 @@ onBeforeUnmount(stop)
 .hotel__time { font: 400 clamp(28px, 1.85vw, 36px) / 1.2 var(--font-display); color: #fff4ea; }
 .hotel__label { margin: 0; font-size: clamp(14px, 0.85vw, 16px); color: rgba(255, 244, 234, 0.7); }
 
-/* --- ціни: картки-перемикачі --- */
+
 .hotel__prices { width: 100%; margin-bottom: clamp(22px, 1.9vw, 36px); }
 .prices { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .price {
@@ -223,7 +216,7 @@ onBeforeUnmount(stop)
 }
 .price:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.4); }
 .price.is-active { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 244, 234, 0.75); }
-/* деревʼяний акцент зліва: на активній картці розтягується на всю висоту */
+
 .price::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--wood); transition: top 0.3s, bottom 0.3s; }
 .price.is-active::before { top: 0; bottom: 0; border-radius: 0; }
 .price > span { display: block; }
@@ -235,7 +228,7 @@ onBeforeUnmount(stop)
 .price.is-active .price__hint { color: var(--wood); }
 .price.is-active .price__hint::after { content: ''; }
 
-/* --- карусель --- */
+
 .slides { position: relative; aspect-ratio: 844 / 716; overflow: hidden; background: rgba(255, 255, 255, 0.06); touch-action: pan-y; }
 .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s ease; }
 .slide.is-active { opacity: 1; }
@@ -249,7 +242,6 @@ onBeforeUnmount(stop)
 
 @media (prefers-reduced-motion: reduce) { .slide, .dot::before, .price, .price::before { transition: none; } }
 
-/* планшет і телефон: текст → ціни-перемикачі → карусель → кнопка */
 @media (max-width: 1024px) {
   .hotel__grid { grid-template-columns: 1fr; gap: 28px; }
   .hotel__text { display: contents; }

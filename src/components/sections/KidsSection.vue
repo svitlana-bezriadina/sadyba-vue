@@ -1,12 +1,14 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { useI18n } from '@/i18n'
+
+const { t, f } = useI18n()
 
 const modules = import.meta.glob('@/assets/kids/*.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' })
 const photos = Object.keys(modules).sort().map((k) => modules[k])
 
-const SLIDE_MS = 5000 // скільки секунд показується одне фото
+const SLIDE_MS = 5000
 
-/* ---------- карусель ---------- */
 const index = ref(0)
 const paused = ref(false)
 const count = computed(() => photos.length)
@@ -21,7 +23,7 @@ const start = () => {
   if (reduce || count.value < 2) return
   timer = setInterval(() => { if (!paused.value) go(index.value + 1) }, SLIDE_MS)
 }
-const pick = (i) => { go(i); start() } // після ручного вибору відлік починається заново
+const pick = (i) => { go(i); start() } 
 const onTouchStart = (e) => { touchX = e.changedTouches[0].clientX }
 const onTouchEnd = (e) => {
   const dx = e.changedTouches[0].clientX - touchX
@@ -36,40 +38,37 @@ onBeforeUnmount(stop)
   <section id="diti" data-nav="diti" class="kids">
     <div class="kids__grid">
       <div class="kids__text">
-        <p class="kids__eyebrow">Садиба для всієї родини</p>
-        <h2 class="kids__title">Дітям — гра.<br />Вам — кава.</h2>
-        <p class="kids__lead">
-          Поки дорослі насолоджуються кавою й розмовами, діти граються під наглядом в окремій кімнаті.
-          Кожному&nbsp;— свій маленький відпочинок.
-        </p>
+        <p class="kids__eyebrow">{{ t('kids.eyebrow') }}</p>
+        <h2 class="kids__title nl">{{ t('kids.title') }}</h2>
+        <p class="kids__lead">{{ t('kids.lead') }}</p>
 
         <p class="kids__feature">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
             <path d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3" />
           </svg>
-          <span>Окрема дитяча кімната</span>
+          <span>{{ t('kids.feature') }}</span>
         </p>
 
-        <a class="kids__link" href="#kontakty" data-phone-modal>
-          <span >Дізнатися про дитячу кімнату</span>
+        <a class="kids__link" href="#kontakty">
+          <span>{{ t('kids.link') }}</span>
           <svg viewBox="0 0 8 10" aria-hidden="true"><path d="M1 1l6 4-6 4z" /></svg>
         </a>
       </div>
 
       <!-- КАРУСЕЛЬ -->
-      <div class="kids__gallery" role="region" aria-roledescription="carousel" aria-label="Фото дитячої кімнати"
+      <div class="kids__gallery" role="region" aria-roledescription="carousel" :aria-label="t('kids.gallery')"
         @mouseenter="paused = true" @mouseleave="paused = false" @focusin="paused = true" @focusout="paused = false">
         <div class="slides" @touchstart.passive="onTouchStart" @touchend="onTouchEnd">
           <img v-for="(src, i) in photos" :key="src" class="slide" :class="{ 'is-active': i === index }"
-            :src="src" :alt="`Дитяча кімната «Садиби», фото ${i + 1} з ${count}`"
+            :src="src" :alt="f('kids.photoAlt', { n: i + 1, total: count })"
             :aria-hidden="i !== index" :loading="i === 0 ? 'eager' : 'lazy'" />
           <div v-if="!count" class="slides__empty">Додайте фото в src/assets/kids/</div>
         </div>
 
         <div v-if="count > 1" class="dots">
           <button v-for="n in count" :key="n" type="button" class="dot"
-            :aria-label="`Показати фото ${n}`" :aria-current="n - 1 === index" @click="pick(n - 1)" />
+            :aria-label="f('ui.showPhoto', { n })" :aria-current="n - 1 === index" @click="pick(n - 1)" />
         </div>
       </div>
     </div>
@@ -77,14 +76,10 @@ onBeforeUnmount(stop)
 </template>
 
 <style scoped>
-/*
-  Макет 1920 px. Розміри плинні (clamp): на 1920 = макет, на менших екранах зменшуються.
-  ≤1024px: одна колонка — карусель зверху, текст під нею.
-*/
 .kids {
   background: var(--sand, #eee6da);
   color: #2a2220;
-  padding: clamp(48px, 4vw, 76px) 0; /* 76px на 1920 */
+  padding: clamp(48px, 4vw, 76px) 0;  
 }
 
 .kids__grid {
@@ -92,7 +87,7 @@ onBeforeUnmount(stop)
   margin-inline: auto;
   padding-inline: clamp(24px, 7vw, 134px);
   display: grid;
-  grid-template-columns: 577fr 975fr; /* пропорції з макета */
+  grid-template-columns: 577fr 975fr; 
   gap: clamp(40px, 5.2vw, 100px);
   align-items: center;
 }
@@ -144,7 +139,7 @@ onBeforeUnmount(stop)
 .kids__link svg { width: 8px; height: 10px; fill: currentColor; transition: transform 0.3s; }
 .kids__link:hover svg { transform: translateX(4px); }
 
-/* --- карусель --- */
+
 .slides { position: relative; aspect-ratio: 975 / 617; overflow: hidden; background: rgba(42, 34, 32, 0.08); touch-action: pan-y; }
 .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s ease; }
 .slide.is-active { opacity: 1; }
@@ -158,7 +153,6 @@ onBeforeUnmount(stop)
 
 @media (prefers-reduced-motion: reduce) { .slide, .dot::before, .kids__link svg { transition: none; } }
 
-/* ===== ПЛАНШЕТ (до 1024 px): карусель зверху ===== */
 @media (max-width: 1024px) {
   .kids__grid { grid-template-columns: 1fr; gap: 28px; }
   .kids__gallery { order: -1; }
@@ -170,7 +164,6 @@ onBeforeUnmount(stop)
   .kids__link { font-size: 17px; }
 }
 
-/* ===== ТЕЛЕФОН (до 600 px) ===== */
 @media (max-width: 600px) {
   .kids { padding: 40px 0 48px; }
   .slides { aspect-ratio: 4 / 3; }

@@ -1,7 +1,14 @@
 <script setup>
 import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { site } from '@/data/site'
+import { activePhones } from '@/data/site'
+import { useI18n } from '@/i18n'
 
+/*
+  Як користуватись: додайте атрибут  data-phone-modal  до будь-якої кнопки чи посилання —
+  і по кліку відкриється це вікно з номером(ами) телефону.
+  Номери беруться з src/data/site.js (показуються лише заповнені).
+*/
+const { t, f } = useI18n()
 const open = ref(false)
 const root = ref(null)
 const closeBtn = ref(null)
@@ -20,7 +27,6 @@ watch(open, async (o) => {
   }
 })
 
-// один слухач на весь документ: ловить кліки по [data-phone-modal]
 const onDocClick = (e) => {
   const el = e.target.closest?.('[data-phone-modal]')
   if (!el) return
@@ -54,16 +60,22 @@ onBeforeUnmount(() => {
 <template>
   <Transition name="pm">
     <div v-if="open" ref="root" class="pm" @click.self="hide">
-      <button ref="closeBtn" class="pm__close" type="button" aria-label="Закрити" @click="hide">
+      <button ref="closeBtn" class="pm__close" type="button" :aria-label="t('modal.close')" @click="hide">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
       </button>
 
-      <div class="pm__card" role="dialog" aria-modal="true" aria-labelledby="pm-label">
-        <p id="pm-label" class="pm__label">Контактний телефон</p>
-        <a class="pm__phone" :href="`tel:${site.phoneTel}`">{{ site.phone }}</a>
-        <p class="pm__text">
-          Щоб забронювати стіл чи номер або уточнити інформацію, зателефонуйте за цим номером.
-        </p>
+      <div class="pm__card" role="dialog" aria-modal="true" aria-labelledby="pm-label-0">
+        <div class="pm__phones" :class="{ 'is-multi': activePhones.length > 1 }">
+          <div v-for="(p, i) in activePhones" :key="p.id" class="pm__phone-block">
+            <p :id="`pm-label-${i}`" class="pm__label">
+              {{ activePhones.length > 1 ? t('phones.' + p.id) : t('modal.single') }}
+            </p>
+            <a class="pm__phone" :href="`tel:${p.tel}`">{{ p.display }}</a>
+          </div>
+        </div>
+
+        <p class="pm__text">{{ activePhones.length > 1 ? t('modal.textMulti') : t('modal.text') }}</p>
+        <p class="pm__hours">{{ f('modal.hours', { hours: t('contacts2.hours') }) }}</p>
       </div>
     </div>
   </Transition>
@@ -73,7 +85,7 @@ onBeforeUnmount(() => {
 .pm {
   position: fixed;
   inset: 0;
-  z-index: 30; /* вище за бургер (20) і бічне меню (15) */
+  z-index: 30; /* вище за верхню панель (20) і бічне меню (15) */
   display: grid;
   place-items: center;
   padding: 24px;
@@ -111,6 +123,9 @@ onBeforeUnmount(() => {
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
 }
 
+.pm__phones { display: grid; gap: 22px; }
+.pm__phones.is-multi .pm__phone-block + .pm__phone-block { padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+
 .pm__label {
   margin: 0 0 10px;
   font-size: 14px;
@@ -122,10 +137,11 @@ onBeforeUnmount(() => {
 .pm__phone {
   display: inline-block;
   font: 400 clamp(32px, 4.4vw, 46px) / 1.15 var(--font-display);
-  color: var(--paper);
+  color: var(--wood);
   text-decoration: none;
   white-space: nowrap;
 }
+.is-multi .pm__phone { font-size: clamp(28px, 3.6vw, 38px); }
 .pm__phone:hover { text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
 
 .pm__text {
@@ -136,16 +152,14 @@ onBeforeUnmount(() => {
   line-height: 1.55;
   color: rgba(255, 244, 234, 0.88);
 }
+.pm__hours { margin: 12px 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.6); }
 
-/* поява: фон розчиняється, картка злегка піднімається */
 .pm-enter-active, .pm-leave-active { transition: opacity 0.3s ease; }
 .pm-enter-active .pm__card, .pm-leave-active .pm__card { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .pm-enter-from, .pm-leave-to { opacity: 0; }
 .pm-enter-from .pm__card, .pm-leave-to .pm__card { transform: translateY(18px) scale(0.97); }
 
-@media (max-width: 480px) {
-  .pm__text { font-size: 17px; }
-}
+@media (max-width: 480px) { .pm__text { font-size: 17px; } }
 @media (prefers-reduced-motion: reduce) {
   .pm-enter-active, .pm-leave-active, .pm-enter-active .pm__card, .pm-leave-active .pm__card { transition: none; }
 }

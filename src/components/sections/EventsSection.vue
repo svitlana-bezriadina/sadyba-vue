@@ -1,36 +1,29 @@
 <script setup>
-/*
-  ФОТО: покладіть один файл у src/assets/ з назвою events (events.jpg / events.png / events.webp).
-  Розширення може бути будь-яке з цих, код міняти не треба.
-*/
+import { useI18n } from '@/i18n'
+
+const { t } = useI18n()
+
 const found = import.meta.glob('@/assets/events.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' })
 const photo = Object.values(found)[0] || null
 
-const events = [
-  { title: 'Весілля', text: 'Свято в залі або просто неба' },
-  { title: 'Ювілеї', text: 'У колі родини й друзів' },
-  { title: 'Корпоративні банкети', text: 'Зустрічі команди за святковим столом' },
-  { title: 'Тематичні вечірки', text: 'Декор і музика для вашого настрою' },
-  { title: 'Дитячі свята', text: 'Веселі пригоди з аніматорами' }
-]
 </script>
 
 <template>
   <section id="podii" data-nav="podii" class="events">
     <div class="events__wrap">
-      <p class="events__eyebrow">Для важливих моментів</p>
+      <p class="events__eyebrow">{{ t('events.eyebrow') }}</p>
 
       <div class="events__head">
-        <h2 class="events__title">Ваш привід.<br />Наша гостинність.</h2>
-        <p class="events__lead">Розкажіть про подію, а ми підберемо зал, меню й програму.</p>
+        <h2 class="events__title nl">{{ t('events.title') }}</h2>
+        <p class="events__lead">{{ t('events.lead') }}</p>
       </div>
 
       <div class="events__body">
-        <img v-if="photo" class="events__photo" :src="photo" alt="Святково накритий довгий стіл у залі «Садиби»" loading="lazy" />
+        <img v-if="photo" class="events__photo" :src="photo" :alt="t('events.alt')" loading="lazy" />
         <div v-else class="events__photo events__photo--empty">Додайте фото в src/assets/events.jpg</div>
 
         <ul class="events__list">
-          <li v-for="e in events" :key="e.title" class="event">
+          <li v-for="(e, i) in t('events.items')" :key="i" class="event">
             <h3 class="event__title">{{ e.title }}</h3>
             <p class="event__text">{{ e.text }}</p>
           </li>
@@ -41,10 +34,6 @@ const events = [
 </template>
 
 <style scoped>
-/*
-  Макет 1920 px. Розміри плинні (clamp): на 1920 = макет, на менших екранах зменшуються.
-  ≤1024px: одна колонка — заголовок, текст під ним, фото, список.
-*/
 .events {
   background: var(--cream);
   color: #2a2220;

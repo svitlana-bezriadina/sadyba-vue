@@ -1,9 +1,13 @@
 <script setup>
-import { site } from '@/data/site'
+import { activePhones } from '@/data/site'
+import { useI18n } from '@/i18n'
 import BaseButton from '../ui/BaseButton.vue'
 
-const BOOK_TABLE_HREF = `tel:${site.phoneTel}`
-const ASK_ROOM_HREF = `tel:${site.phoneTel}`
+const { t } = useI18n()
+
+const FALLBACK = activePhones[0] ? `tel:${activePhones[0].tel}` : '#kontakty'
+const BOOK_TABLE_HREF = FALLBACK
+const ASK_ROOM_HREF = FALLBACK
 </script>
 
 <template>
@@ -11,28 +15,32 @@ const ASK_ROOM_HREF = `tel:${site.phoneTel}`
     <div class="cta__wrap">
       <div class="cta__head">
         <div>
-          <p class="cta__eyebrow">Плануйте зустріч у «Садибі»</p>
-          <h2 class="cta__title">Завітайте на обід.<br />Залиштеся на ніч.</h2>
+          <p class="cta__eyebrow">{{ t('contacts2.eyebrow') }}</p>
+          <h2 class="cta__title nl">{{ t('contacts2.title') }}</h2>
         </div>
 
         <div class="cta__buttons">
-          <BaseButton :href="BOOK_TABLE_HREF" data-phone-modal>Забронювати стіл</BaseButton>
-          <BaseButton :href="ASK_ROOM_HREF" variant="ghost" data-phone-modal>Запитати про номер</BaseButton>
+          <BaseButton :href="BOOK_TABLE_HREF" data-phone-modal>{{ t('contacts2.bookTable') }}</BaseButton>
+          <BaseButton :href="ASK_ROOM_HREF" variant="ghost" data-phone-modal>{{ t('contacts2.askRoom') }}</BaseButton>
         </div>
       </div>
 
       <dl class="cta__info">
         <div>
-          <dt>Телефон</dt>
-          <dd><a :href="`tel:${site.phoneTel}`">{{ site.phone }}</a></dd>
+          <dt>{{ t('contacts2.phones') }}</dt>
+          <dd class="cta__phones">
+            <span v-for="p in activePhones" :key="p.id" class="cta__phone">
+              <a :href="`tel:${p.tel}`">{{ p.display }} <br></a>
+            </span>
+          </dd>
         </div>
         <div>
-          <dt>Години роботи</dt>
-          <dd>{{ site.hours }}</dd>
+          <dt>{{ t('contacts2.hoursLabel') }}</dt>
+          <dd>{{ t('contacts2.hours') }}</dd>
         </div>
         <div>
-          <dt>Адреса</dt>
-          <dd>{{ site.address }}</dd>
+          <dt>{{ t('contacts2.addressLabel') }}</dt>
+          <dd>{{ t('contacts2.address') }}</dd>
         </div>
       </dl>
     </div>

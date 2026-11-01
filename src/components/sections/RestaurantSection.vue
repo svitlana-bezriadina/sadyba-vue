@@ -1,6 +1,9 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import restaurantImg from '@/assets/restaurant.png'
+import { useI18n } from '@/i18n'
+
+const { t } = useI18n()
 
 const features = [
   {
@@ -37,9 +40,6 @@ const features = [
   }
 ]
 
-/* ---------- поява елементів при прокрутці ---------- */
-// «armed» вмикається лише якщо браузер підтримує IntersectionObserver і користувач не просив зменшити рух;
-// інакше все одразу видно, без анімації.
 const armed = ref(
   typeof window !== 'undefined' &&
   'IntersectionObserver' in window &&
@@ -67,29 +67,26 @@ onBeforeUnmount(() => io?.disconnect())
           <img
             class="restaurant__photo"
             :src="restaurantImg"
-            alt="Зал ресторану «Садиба» з дерев'яними колонами з колод"
+            :alt="t('restaurant.alt')"
             loading="lazy"
           />
         </div>
       </div>
 
       <div class="restaurant__text">
-        <p class="restaurant__eyebrow reveal" style="--d: 0.1s">Ресторан «Садиба»</p>
-        <h2 class="restaurant__title reveal" style="--d: 0.2s">Місце, де можна<br />не поспішати</h2>
-        <p class="restaurant__lead reveal" style="--d: 0.3s">
-          Будинок із цілих колод звели спеціально для «Садиби». Дерев'яні меблі, зелень, гра світла й тіні –
-          усе нагадує старий заміський дім, у якому раді гостям.
-        </p>
+        <p class="restaurant__eyebrow reveal" style="--d: 0.1s">{{ t('restaurant.eyebrow') }}</p>
+        <h2 class="restaurant__title reveal nl" style="--d: 0.2s">{{ t('restaurant.title') }}</h2>
+        <p class="restaurant__lead reveal" style="--d: 0.3s">{{ t('restaurant.lead') }}</p>
 
         <ul class="restaurant__features reveal" style="--d: 0.4s">
-          <li v-for="f in features" :key="f.text">
+          <li v-for="(f, i) in features" :key="i">
             <span class="restaurant__icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path v-for="d in f.paths" :key="d" :d="d" />
               </svg>
             </span>
-            <span>{{ f.text }}</span>
+            <span>{{ t('restaurant.features')[i] }}</span>
           </li>
         </ul>
       </div>
@@ -101,21 +98,20 @@ onBeforeUnmount(() => io?.disconnect())
 .restaurant {
   background: var(--cream);
   color: #2a2220;
-  padding: clamp(56px, 6.9vw, 132px) 0; /* 132px на 1920 */
-  overflow-x: clip; /* рамка за фото не створює горизонтального скролу */
+  padding: clamp(56px, 6.9vw, 132px) 0; 
+  overflow-x: clip; 
 }
 
 .restaurant__grid {
   display: grid;
-  grid-template-columns: 900fr 696fr; /* більше фото, як у вашій версії */
+  grid-template-columns: 900fr 696fr; 
   gap: clamp(40px, 4.6vw, 88px);
   align-items: center;
   max-width: 1920px;
   margin-inline: auto;
-  padding-inline: clamp(24px, 6.15vw, 118px); /* контент 1684px на 1920 */
+  padding-inline: clamp(24px, 6.15vw, 118px); 
 }
 
-/* --- фото: зсунута тонка рамка + повільний zoom при наведенні --- */
 .restaurant__media { position: relative; }
 .restaurant__media::before {
   content: '';
@@ -133,7 +129,6 @@ onBeforeUnmount(() => io?.disconnect())
 }
 @media (hover: hover) { .restaurant__media:hover .restaurant__photo { transform: scale(1.04); } }
 
-/* --- текст --- */
 .restaurant__text { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
 
 .restaurant__eyebrow {
@@ -178,7 +173,7 @@ onBeforeUnmount(() => io?.disconnect())
   line-height: 1.3;
   color: #2a2220;
 }
-/* іконка в м'якому бордовому колі */
+
 .restaurant__icon {
   flex: none;
   display: grid;
@@ -193,7 +188,6 @@ onBeforeUnmount(() => io?.disconnect())
 .restaurant__icon svg { width: 52%; height: 52%; }
 .restaurant__features li:hover .restaurant__icon { background: var(--wine); color: #fff; }
 
-/* --- поява при прокрутці (працює лише коли секція «armed») --- */
 .is-armed .reveal {
   opacity: 0;
   transform: translateY(26px);
@@ -202,7 +196,7 @@ onBeforeUnmount(() => io?.disconnect())
 }
 .is-armed.is-visible .reveal { opacity: 1; transform: none; }
 
-/* ===== ПЛАНШЕТ (до 1024 px): одна колонка, фото зверху ===== */
+
 @media (max-width: 1024px) {
   .restaurant { padding: clamp(48px, 7vw, 72px) 0; }
   .restaurant__grid { grid-template-columns: 1fr; gap: 48px; }
@@ -214,7 +208,7 @@ onBeforeUnmount(() => io?.disconnect())
   .restaurant__features li { font-size: 18px; }
 }
 
-/* ===== ТЕЛЕФОН (до 600 px) ===== */
+
 @media (max-width: 600px) {
   .restaurant { padding: 44px 0 52px; }
   .restaurant__grid { gap: 40px; padding-inline: 24px; }

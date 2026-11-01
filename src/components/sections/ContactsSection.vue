@@ -1,13 +1,9 @@
 <script setup>
 import { computed } from 'vue'
+import { useI18n } from '@/i18n'
 
-/*
-  МАПА. Змінюйте лише цей блок.
-  ADDRESS  — адреса, що показується в тексті (взято зі старого сайту usadba.mk.ua — перевірте актуальність).
-  COORDS   — необовʼязково: точні координати "широта,довгота" (наприклад '46.95,31.95').
-             Якщо вказати, маркер стане в цю точку, а не за геокодером адреси.
-             Як взяти: у Google Maps правою кнопкою на потрібне місце → перший рядок із цифрами → клік копіює.
-*/
+const { t, locale } = useI18n()
+
 const ADDRESS = 'Одеське шосе, 69/1, Миколаїв, Миколаївська область, Україна, 54036'
 const COORDS = '46.98813258986475, 31.92207385786929' 
 
@@ -22,12 +18,9 @@ const openHref = computed(() => `https://www.google.com/maps/search/?api=1&query
     <div class="contacts__grid">
       <!-- ТЕКСТ -->
       <div class="contacts__text">
-        <p class="contacts__eyebrow">Поруч із вашим шляхом</p>
-        <h2 class="contacts__title">Дорогою<br />до Миколаєва</h2>
-        <p class="contacts__lead">
-          «Садиба» розташована на в'їзді до Миколаєва з одеського напрямку. Зручна зупинка, щоб пообідати,
-          перепочити або залишитися на ніч.
-        </p>
+        <p class="contacts__eyebrow">{{ t('contacts.eyebrow') }}</p>
+        <h2 class="contacts__title nl">{{ t('contacts.title') }}</h2>
+        <p class="contacts__lead">{{ t('contacts.lead') }}</p>
 
         <p class="contacts__feature">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -36,21 +29,22 @@ const openHref = computed(() => `https://www.google.com/maps/search/?api=1&query
             <path d="M7 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" />
             <path d="M17 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" />
           </svg>
-          <span>Стоянка, що охороняється</span>
+          <span>{{ t('contacts.feature') }}</span>
         </p>
 
-        <p class="contacts__label">Точна адреса</p>
-        <p class="contacts__address">{{ ADDRESS }}</p>
+        <p class="contacts__label">{{ t('contacts.addressLabel') }}</p>
+        <p class="contacts__address">{{ t('contacts.address') }}</p>
       </div>
 
       <!-- МІНІ-МАПА -->
       <div class="map">
+        <p class="map__caption">{{ t('contacts.mapCaption') }}</p>
 
         <div class="map__frame">
           <iframe
             class="map__iframe"
             :src="embedSrc"
-            title="Мапа: розташування «Садиби»"
+            :title="t('contacts.mapTitle')"
             loading="lazy"
             allowfullscreen
             referrerpolicy="no-referrer-when-downgrade"
@@ -58,9 +52,10 @@ const openHref = computed(() => `https://www.google.com/maps/search/?api=1&query
         </div>
 
         <div class="map__bar">
+          <span class="map__addr">{{ t('contacts.address') }}</span>
           <span class="map__links">
-            <a :href="routeHref" target="_blank" rel="noopener">Прокласти маршрут</a>
-            <a :href="openHref" target="_blank" rel="noopener">Відкрити в Google Maps</a>
+            <a :href="routeHref" target="_blank" rel="noopener">{{ t('contacts.route') }}</a>
+            <a :href="openHref" target="_blank" rel="noopener">{{ t('contacts.open') }}</a>
           </span>
         </div>
       </div>
@@ -69,10 +64,6 @@ const openHref = computed(() => `https://www.google.com/maps/search/?api=1&query
 </template>
 
 <style scoped>
-/*
-  Макет 1920 px. Розміри плинні (clamp): на 1920 = макет, на менших екранах зменшуються.
-  ≤1024px: одна колонка — текст, під ним мапа.
-*/
 .contacts {
   background: var(--cream);
   color: #2a2220;

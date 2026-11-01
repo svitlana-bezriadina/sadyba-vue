@@ -1,29 +1,27 @@
 <script setup>
-// Фото: покладіть у src/assets/halls/ (імена можна змінити, головне — оновити імпорти)
 import hall1 from '@/assets/restaurant.png'
 import hall2 from '@/assets/restaurant2.png'
 import hall3 from '@/assets/restaurant3.png'
 import terrace from '@/assets/garden.png'
 
-const halls = [
-  { title: 'Зал 1', note: 'Місткість уточнюйте', img: hall1, alt: 'Зал 1 ресторану «Садиба»: столи з жовтими скатертинами й колони з колод' },
-  { title: 'Зал 2', note: 'Місткість уточнюйте', img: hall2, alt: 'Зал 2 ресторану «Садиба»: велике вікно, світлі штори та квіти на столі' },
-  { title: 'Зал 3', note: 'Місткість уточнюйте', img: hall3, alt: 'Зал 3 ресторану «Садиба»: дерев\'яні стіни й столи' },
-  { title: 'Літній майданчик', note: 'Місткість уточнюйте', img: terrace, alt: 'Літній майданчик «Садиби»: садова доріжка, квіти й фонтан' }
-]
+import { useI18n } from '@/i18n'
+
+const { t } = useI18n()
+
+const halls = [{ img: hall1 }, { img: hall2 }, { img: hall3 }, { img: terrace }]
 </script>
 
 <template>
   <section id="zali" data-nav="restoran" class="halls">
     <div class="halls__wrap">
-      <p class="halls__eyebrow">Три зали та літній майданчик</p>
-      <h2 class="halls__title">Свій простір для кожної нагоди</h2>
+      <p class="halls__eyebrow">{{ t('halls.eyebrow') }}</p>
+      <h2 class="halls__title">{{ t('halls.title') }}</h2>
 
       <ul class="halls__list">
-        <li v-for="h in halls" :key="h.title" class="hall">
-          <img class="hall__photo" :src="h.img" :alt="h.alt" loading="lazy" />
-          <h3 class="hall__name">{{ h.title }}</h3>
-          <p class="hall__note">{{ h.note }}</p>
+        <li v-for="(h, i) in halls" :key="i" class="hall">
+          <img class="hall__photo" :src="h.img" :alt="t('halls.items')[i].alt" loading="lazy" />
+          <h3 class="hall__name">{{ t('halls.items')[i].title }}</h3>
+          <p class="hall__note">{{ t('halls.items')[i].note }}</p>
         </li>
       </ul>
     </div>

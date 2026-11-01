@@ -1,6 +1,9 @@
 <script setup>
 import heroImg from '@/assets/hero.jpg'
 import BaseButton from '../ui/BaseButton.vue'
+import { useI18n } from '@/i18n'
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -8,12 +11,12 @@ import BaseButton from '../ui/BaseButton.vue'
     <img class="hero__bg" :src="heroImg" alt="" fetchpriority="high" />
     <div class="hero__shade" />
     <div class="wrap hero__content">
-      <p class="hero__eyebrow">Ресторанно-готельний комплекс · Миколаїв</p>
-      <h1>Дім із колод<br />на в'їзді до<br />Миколаєва</h1>
-      <p class="hero__sub">Домашня кухня, чотири зали, міні-готель і дитяча кімната. Зупиніться, відпочиньте, їдьте далі.</p>
+      <p class="hero__eyebrow">{{ t('hero.eyebrow') }}</p>
+      <h1 class="nl">{{ t('hero.title') }}</h1>
+      <p class="hero__sub">{{ t('hero.sub') }}</p>
       <div class="hero__acts">
-        <BaseButton href="#kontakty" data-phone-modal>Забронювати стіл</BaseButton>
-        <BaseButton href="#hotel" variant="ghost" data-phone-modal>Забронювати номер</BaseButton>
+        <BaseButton href="#kontakty" data-phone-modal>{{ t('hero.bookTable') }}</BaseButton>
+        <BaseButton href="#hotel" variant="ghost" data-phone-modal>{{ t('hero.bookRoom') }}</BaseButton>
       </div>
     </div>
   </section>
