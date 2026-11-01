@@ -40,23 +40,6 @@ const features = [
   }
 ]
 
-const armed = ref(
-  typeof window !== 'undefined' &&
-  'IntersectionObserver' in window &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-)
-const visible = ref(false)
-const root = ref(null)
-let io = null
-
-onMounted(() => {
-  if (!armed.value) return
-  io = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) { visible.value = true; io.disconnect() }
-  }, { threshold: 0.15 })
-  io.observe(root.value)
-})
-onBeforeUnmount(() => io?.disconnect())
 </script>
 
 <template>

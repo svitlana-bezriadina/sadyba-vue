@@ -40,7 +40,7 @@ const { t } = useI18n()
 .takeaway__grid {
   max-width: 1920px;
   margin-inline: auto;
-  padding-inline: clamp(24px, 6.15vw, 118px);
+  padding-inline: clamp(24px, 7.7vw, 148px);
   align-items: center;
 }
 

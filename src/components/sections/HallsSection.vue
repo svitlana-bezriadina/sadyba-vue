@@ -70,8 +70,9 @@ const halls = [{ img: hall1 }, { img: hall2 }, { img: hall3 }, { img: terrace }]
   width: 100%;
   aspect-ratio: 25 / 16;
   object-fit: cover;
+    transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-
+@media (hover: hover) { .hall__photo:hover { transform: scale(1.04); } }
 .hall__name {
   margin: clamp(12px, 0.85vw, 16px) 0 0;
   padding-bottom: clamp(12px, 0.85vw, 16px);
