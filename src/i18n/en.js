@@ -43,7 +43,7 @@ export default {
     lead: 'We prepare home-style dishes to take away: come in, place your order, and pick it up whenever suits you.',
     offers: [
       { label: 'For families', figure: '3–4 days', text: 'Home cooking for several days ahead: breakfasts, lunches and dinners.' },
-      { label: 'For banquets', figure: '10–30 guests', text: 'Dishes for a festive table — takeaway with delivery.' }
+      { label: 'For banquets', figure: '10–80 guests', text: 'Dishes for a festive table — takeaway.' }
     ],
     stepsLabel: 'How it works',
     steps: ['Come in and order your dishes', 'Leave a deposit', 'Pick up whenever it suits you'],
