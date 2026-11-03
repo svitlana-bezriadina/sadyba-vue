@@ -40,11 +40,15 @@ export default {
   takeaway: {
     eyebrow: 'Takeaway',
     title: 'Home cooking,\nto go',
-    lead: 'No time to linger at the table? Order your favourite dishes to take away and pick them up on your way.',
-    steps: ['Choose your dishes', 'Call us and place your order', 'Pick it up at the restaurant'],
-    note: 'Please call to check the menu and preparation time.',
-    button: 'Order takeaway',
-    alt: 'Sadyba dishes to take away'
+    lead: 'We prepare home-style dishes to take away: come in, place your order, and pick it up whenever suits you.',
+    offers: [
+      { label: 'For families', figure: '3–4 days', text: 'Home cooking for several days ahead: breakfasts, lunches and dinners.' },
+      { label: 'For banquets', figure: '10–30 guests', text: 'Dishes for a festive table — takeaway with delivery.' }
+    ],
+    stepsLabel: 'How it works',
+    steps: ['Come in and order your dishes', 'Leave a deposit', 'Pick up whenever it suits you'],
+    note: 'Please call to discuss the details of your order.',
+    button: 'Order takeaway'
   },
 
   hotel: {

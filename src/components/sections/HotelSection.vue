@@ -12,8 +12,8 @@ const triplePhotos = sorted(import.meta.glob('@/assets/hotel/triple/*.{jpg,jpeg,
 const SLIDE_MS = 5000
 
 const rooms = [
-  { id: 'triple', title: 'Трьохмісний номер', guests: 3, price: '500', folder: 'triple', photos: triplePhotos },
-  { id: 'single', title: 'Одномісний номер', guests: 1, price: '1000', folder: 'single', photos: singlePhotos }
+  { id: 'triple', title: 'Трьохмісний номер', guests: 3, price: '600', folder: 'triple', photos: triplePhotos },
+  { id: 'single', title: 'Одномісний номер', guests: 1, price: '1200', folder: 'single', photos: singlePhotos }
 ]
 const DEFAULT_ROOM = 'single'
 
