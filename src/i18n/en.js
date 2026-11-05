@@ -21,7 +21,7 @@ export default {
   restaurant: {
     eyebrow: 'Sadyba Restaurant',
     title: 'A place where you\nneedn’t hurry',
-    lead: 'The house of whole logs was built especially for Sadyba. Wooden furniture, greenery, the play of light and shade – everything recalls an old country home where guests are always welcome.',
+    lead: 'The house of whole logs was built especially for Sadyba. Wooden furniture, greenery, the play of light and shade – everything recalls an old country house where guests are always welcome.',
     features: ['Home-style cooking', 'Summer terrace', 'Guarded parking', 'Free Wi-Fi'],
     alt: 'The Sadyba restaurant hall with wooden log columns'
   },
