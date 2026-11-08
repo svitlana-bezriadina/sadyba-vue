@@ -53,8 +53,8 @@ export default {
 
   hotel: {
     eyebrow: 'Sadyba Mini-hotel',
-    title: 'Leave the road\nfor tomorrow',
-    lead: 'Cozy rooms to get a good night’s sleep and recover before the journey ahead. Your car stays in guarded parking, and you enjoy a well-deserved rest.',
+    title: 'A stop on the way\n  to take a break',
+    lead: 'Cozy rooms to get a good night’s sleep and recover before the journey ahead. Your car stays in guarded parking, and you enjoy your rest.',
     parking: 'Guarded parking',
     wifi: 'Wi-Fi',
     checkIn: 'Check-in',
@@ -71,7 +71,7 @@ export default {
 
   events: {
     eyebrow: 'For life’s important moments',
-    title: 'Your occasion.\nOur hospitality.',
+    title: 'Your celebration – our commitment\n and hospitality.',
     lead: 'Tell us about your event, and we’ll arrange the hall, menu and program.',
     items: [
       { title: 'Weddings', text: 'A celebration indoors or under the open sky' },
