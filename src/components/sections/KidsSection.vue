@@ -50,7 +50,7 @@ onBeforeUnmount(stop)
           <span>{{ t('kids.feature') }}</span>
         </p>
 
-        <a class="kids__link" href="#kontakty">
+        <a class="kids__link" href="#kontakty" data-phone-modal>
           <span>{{ t('kids.link') }}</span>
           <svg viewBox="0 0 8 10" aria-hidden="true"><path d="M1 1l6 4-6 4z" /></svg>
         </a>
