@@ -1,25 +1,18 @@
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import PhotoCarousel from '../ui/PhotoCarousel.vue'
+import { ref } from 'vue'
 import BaseButton from '../ui/BaseButton.vue'
 import { useI18n } from '@/i18n'
 
 const { t, f } = useI18n()
 
-const sorted = (m) => Object.keys(m).sort().map((k) => m[k])
-const singlePhotos = sorted(import.meta.glob('@/assets/hotel/single/*.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' }))
-const triplePhotos = sorted(import.meta.glob('@/assets/hotel/triple/*.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' }))
-
-const SLIDE_MS = 5000
-
 const rooms = [
-  { id: 'triple', title: 'Трьохмісний номер', guests: 3, price: '600', folder: 'triple', photos: triplePhotos },
-  { id: 'single', title: 'Одномісний номер', guests: 1, price: '1200', folder: 'single', photos: singlePhotos }
+  { id: 'triple', guests: 3, price: '600' },
+  { id: 'single', guests: 1, price: '1200' }
 ]
 const DEFAULT_ROOM = 'single'
 
-/* ---------- вибір номера (таби) ---------- */
 const activeId = ref(DEFAULT_ROOM)
-const active = computed(() => rooms.find((r) => r.id === activeId.value))
 const tabs = ref([])
 
 function select(id, focus = false) {
@@ -33,38 +26,6 @@ function onTabKey(e, i) {
   e.preventDefault()
   select(rooms[to].id, true)
 }
-
-/* ---------- карусель ---------- */
-const index = ref(0)
-const paused = ref(false)
-const count = computed(() => active.value.photos.length)
-let timer = null
-let touchX = 0
-
-const slides = rooms.flatMap((r) =>
-  r.photos.map((src, i) => ({ src, roomId: r.id, i, alt: `${r.title}, фото ${i + 1} з ${r.photos.length}` }))
-)
-const isShown = (s) => s.roomId === activeId.value && s.i === index.value
-
-const go = (i) => { index.value = count.value ? (i + count.value) % count.value : 0 }
-const stop = () => { clearInterval(timer); timer = null }
-const start = () => {
-  stop()
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reduce || count.value < 2) return
-  timer = setInterval(() => { if (!paused.value) go(index.value + 1) }, SLIDE_MS)
-}
-const pick = (i) => { go(i); start() } // після ручного вибору відлік починається заново
-const onTouchStart = (e) => { touchX = e.changedTouches[0].clientX }
-const onTouchEnd = (e) => {
-  const dx = e.changedTouches[0].clientX - touchX
-  if (Math.abs(dx) > 40) pick(index.value + (dx < 0 ? 1 : -1))
-}
-
-watch(activeId, () => { index.value = 0; start() })
-
-onMounted(start)
-onBeforeUnmount(stop)
 </script>
 
 <template>
@@ -117,20 +78,10 @@ onBeforeUnmount(stop)
         <div class="hotel__cta"><BaseButton href="#kontakty" data-phone-modal>{{ t('hotel.book') }}</BaseButton></div>
       </div>
 
-      <!-- КАРУСЕЛЬ обраного номера -->
-      <div id="room-gallery" class="hotel__gallery" role="tabpanel" :aria-labelledby="`room-tab-${activeId}`"
-        @mouseenter="paused = true" @mouseleave="paused = false" @focusin="paused = true" @focusout="paused = false">
-        <div class="slides" aria-roledescription="carousel" :aria-label="f('hotel.panelLabel', { room: t('hotel.rooms.' + activeId) })"
-          @touchstart.passive="onTouchStart" @touchend="onTouchEnd">
-          <img v-for="s in slides" :key="s.src" class="slide" :class="{ 'is-active': isShown(s) }"
-            :src="s.src" :alt="f('hotel.photoAlt', { room: t('hotel.rooms.' + s.roomId), n: s.i + 1, total: s.total })" :aria-hidden="!isShown(s)" :loading="s.roomId === DEFAULT_ROOM && s.i === 0 ? 'eager' : 'lazy'" />
-          <div v-if="!count" class="slides__empty">Додайте фото номера в src/assets/hotel/{{ active.folder }}/</div>
-        </div>
-
-        <div v-if="count > 1" class="dots">
-          <button v-for="n in count" :key="`${activeId}-${n}`" type="button" class="dot"
-            :aria-label="f('ui.showPhoto', { n })" :aria-current="n - 1 === index" @click="pick(n - 1)" />
-        </div>
+      <div id="room-gallery" class="hotel__gallery" role="tabpanel" :aria-labelledby="`room-tab-${activeId}`">
+        <PhotoCarousel :folder="`hotel/${activeId}`" on-dark
+          :label="f('hotel.panelLabel', { room: t('hotel.rooms.' + activeId) })"
+          alt-key="hotel.photoAlt" :alt-vars="{ room: t('hotel.rooms.' + activeId) }" />
       </div>
     </div>
   </section>
@@ -229,16 +180,7 @@ onBeforeUnmount(stop)
 .price.is-active .price__hint::after { content: ''; }
 
 
-.slides { position: relative; aspect-ratio: 844 / 716; overflow: hidden; background: rgba(255, 255, 255, 0.06); touch-action: pan-y; }
-.slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s ease; }
-.slide.is-active { opacity: 1; }
-.slides__empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: rgba(255, 244, 234, 0.7); }
-
-.dots { display: flex; justify-content: center; gap: 4px; margin-top: 14px; }
-.dot { width: 26px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
-.dot::before { content: ''; width: 9px; height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.4); transition: width 0.3s, background 0.3s; }
-.dot:hover::before { background: rgba(255, 255, 255, 0.75); }
-.dot[aria-current='true']::before { width: 28px; background: #fff4ea; }
+.hotel__gallery { --carousel-ratio: 844 / 716; }
 
 @media (prefers-reduced-motion: reduce) { .slide, .dot::before, .price, .price::before { transition: none; } }
 
@@ -247,12 +189,11 @@ onBeforeUnmount(stop)
   .hotel__text { display: contents; }
   .hotel__head, .hotel__prices { grid-column: 1; }
   .hotel__times, .hotel__prices { margin-bottom: 0; }
-  .hotel__gallery { order: 2; }
+  .hotel__gallery { --carousel-ratio: 844 / 716; }
   .hotel__cta { order: 3; }
-  .slides { aspect-ratio: 16 / 11; }
 }
 @media (max-width: 480px) {
-  .slides { aspect-ratio: 4 / 3; }
+  .hotel__gallery { --carousel-ratio: 844 / 716; }
   .prices { grid-template-columns: 1fr; }
 }
 </style>

@@ -74,7 +74,7 @@ export default {
     title: 'Your celebration – our commitment\n and hospitality.',
     lead: 'Tell us about your event, and we’ll arrange the hall, menu and program.',
     items: [
-      { title: 'Weddings', text: 'A celebration indoors or under the open sky' },
+      { title: 'Weddings', text: 'A celebration indoors' },
       { title: 'Anniversaries', text: 'Among family and friends' },
       { title: 'Corporate banquets', text: 'Team gatherings around a festive table' },
       { title: 'Themed parties', text: 'Décor and music to match your mood' },

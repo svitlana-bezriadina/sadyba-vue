@@ -1,37 +1,9 @@
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import PhotoCarousel from '../ui/PhotoCarousel.vue'
 import { useI18n } from '@/i18n'
 
-const { t, f } = useI18n()
+const { t } = useI18n()
 
-const modules = import.meta.glob('@/assets/kids/*.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' })
-const photos = Object.keys(modules).sort().map((k) => modules[k])
-
-const SLIDE_MS = 5000
-
-const index = ref(0)
-const paused = ref(false)
-const count = computed(() => photos.length)
-let timer = null
-let touchX = 0
-
-const go = (i) => { index.value = count.value ? (i + count.value) % count.value : 0 }
-const stop = () => { clearInterval(timer); timer = null }
-const start = () => {
-  stop()
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reduce || count.value < 2) return
-  timer = setInterval(() => { if (!paused.value) go(index.value + 1) }, SLIDE_MS)
-}
-const pick = (i) => { go(i); start() } 
-const onTouchStart = (e) => { touchX = e.changedTouches[0].clientX }
-const onTouchEnd = (e) => {
-  const dx = e.changedTouches[0].clientX - touchX
-  if (Math.abs(dx) > 40) pick(index.value + (dx < 0 ? 1 : -1))
-}
-
-onMounted(start)
-onBeforeUnmount(stop)
 </script>
 
 <template>
@@ -56,21 +28,7 @@ onBeforeUnmount(stop)
         </a>
       </div>
 
-      <!-- КАРУСЕЛЬ -->
-      <div class="kids__gallery" role="region" aria-roledescription="carousel" :aria-label="t('kids.gallery')"
-        @mouseenter="paused = true" @mouseleave="paused = false" @focusin="paused = true" @focusout="paused = false">
-        <div class="slides" @touchstart.passive="onTouchStart" @touchend="onTouchEnd">
-          <img v-for="(src, i) in photos" :key="src" class="slide" :class="{ 'is-active': i === index }"
-            :src="src" :alt="f('kids.photoAlt', { n: i + 1, total: count })"
-            :aria-hidden="i !== index" :loading="i === 0 ? 'eager' : 'lazy'" />
-          <div v-if="!count" class="slides__empty">Додайте фото в src/assets/kids/</div>
-        </div>
-
-        <div v-if="count > 1" class="dots">
-          <button v-for="n in count" :key="n" type="button" class="dot"
-            :aria-label="f('ui.showPhoto', { n })" :aria-current="n - 1 === index" @click="pick(n - 1)" />
-        </div>
-      </div>
+      <PhotoCarousel class="kids__gallery" folder="kids" :label="t('kids.gallery')" alt-key="kids.photoAlt" />
     </div>
   </section>
 </template>
@@ -91,6 +49,8 @@ onBeforeUnmount(stop)
   gap: clamp(40px, 5.2vw, 100px);
   align-items: center;
 }
+
+.kids__gallery { --carousel-ratio: 975 / 617; }
 
 .kids__text { display: flex; flex-direction: column; align-items: flex-start; }
 
@@ -140,23 +100,11 @@ onBeforeUnmount(stop)
 .kids__link:hover svg { transform: translateX(4px); }
 
 
-.slides { position: relative; aspect-ratio: 975 / 617; overflow: hidden; background: rgba(42, 34, 32, 0.08); touch-action: pan-y; }
-.slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s ease; }
-.slide.is-active { opacity: 1; }
-.slides__empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: #7a6e69; }
-
-.dots { display: flex; justify-content: center; gap: 4px; margin-top: 12px; }
-.dot { width: 26px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
-.dot::before { content: ''; width: 9px; height: 9px; border-radius: 999px; background: rgba(107, 13, 20, 0.28); transition: width 0.3s, background 0.3s; }
-.dot:hover::before { background: rgba(107, 13, 20, 0.6); }
-.dot[aria-current='true']::before { width: 28px; background: var(--wine); }
-
 @media (prefers-reduced-motion: reduce) { .slide, .dot::before, .kids__link svg { transition: none; } }
 
 @media (max-width: 1024px) {
   .kids__grid { grid-template-columns: 1fr; gap: 28px; }
-  .kids__gallery { order: -1; }
-  .slides { aspect-ratio: 16 / 10; }
+  .kids__gallery { order: -1; --carousel-ratio: 16 / 10; }
   .kids__text { max-width: 720px; }
   .kids__title { font-size: clamp(40px, 5.2vw, 52px); }
   .kids__lead { font-size: 19px; max-width: 34em; }
@@ -166,7 +114,7 @@ onBeforeUnmount(stop)
 
 @media (max-width: 600px) {
   .kids { padding: 40px 0 48px; }
-  .slides { aspect-ratio: 4 / 3; }
+  .kids__gallery { --carousel-ratio: 4 / 3; }
   .kids__eyebrow { font-size: 13px; letter-spacing: 0.16em; }
   .kids__title { font-size: 36px; }
   .kids__lead { font-size: 17px; }

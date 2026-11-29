@@ -1,10 +1,8 @@
 <script setup>
 import { useI18n } from '@/i18n'
+import PhotoCarousel from '../ui/PhotoCarousel.vue'
 
 const { t } = useI18n()
-
-const found = import.meta.glob('@/assets/events.{jpg,jpeg,png,webp,avif}', { eager: true, import: 'default' })
-const photo = Object.values(found)[0] || null
 
 </script>
 
@@ -19,8 +17,9 @@ const photo = Object.values(found)[0] || null
       </div>
 
       <div class="events__body">
-        <img v-if="photo" class="events__photo" :src="photo" :alt="t('events.alt')" loading="lazy" />
-        <div v-else class="events__photo events__photo--empty">Додайте фото в src/assets/events.jpg</div>
+        <div id="event-gallery" class="events__gallery" role="tabpanel" :aria-labelledby="`room-tab-${activeId}`">
+          <PhotoCarousel class="events__carousel" folder="events" :label="t('events.gallery')" alt-key="events.photoAlt" />
+        </div>
 
         <ul class="events__list">
           <li v-for="(e, i) in t('events.items')" :key="i" class="event">
@@ -82,13 +81,7 @@ const photo = Object.values(found)[0] || null
   align-items: start;
 }
 
-.events__photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 847 / 651;
-  object-fit: cover;
-}
-.events__photo--empty { display: grid; place-items: center; padding: 24px; text-align: center; background: rgba(42, 34, 32, 0.08); color: #7a6e69; }
+.events__gallery { --carousel-ratio: 900 / 700; }
 
 .events__list { list-style: none; margin: 0; padding: 0; }
 .event {
@@ -100,9 +93,9 @@ const photo = Object.values(found)[0] || null
 
 @media (max-width: 1024px) {
   .events__body { grid-template-columns: 1fr; gap: 28px; }
-  .events__photo { aspect-ratio: 16 / 10; }
+  .events__gallery { order: -1; --carousel-ratio: 16 / 10; }
 }
 @media (max-width: 480px) {
-  .events__photo { aspect-ratio: 4 / 3; }
+  .events__gallery { --carousel-ratio: 4 / 3; }
 }
 </style>
